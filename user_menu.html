@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Series Lab - User Manual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.7;
+      color: #1e1f23;
+      background: #f8f7f4;
+      padding: 40px 20px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: white;
+      padding: 60px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    
+    h1 {
+      font-size: 42px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+    
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-top: 48px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e7e5e4;
+    }
+    
+    h3 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1e1f23;
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+    
+    h4 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #0f766e;
+      margin-top: 24px;
+      margin-bottom: 12px;
+    }
+    
+    p {
+      margin-bottom: 16px;
+      color: #374151;
+    }
+    
+    .subtitle {
+      font-size: 18px;
+      color: #6b7280;
+      margin-bottom: 40px;
+    }
+    
+    .section {
+      margin-bottom: 32px;
+    }
+    
+    .info-box {
+      background: #f0fdfa;
+      border-left: 4px solid #0f766e;
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .warning-box {
+      background: #fef3c7;
+      border-left: 4px solid #f59e0b;
+      padding: 16px 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    
+    .item-row {
+      padding: 8px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .item-row:last-child {
+      border-bottom: none;
+    }
+    
+    .item-title {
+      font-weight: 600;
+      color: #1e1f23;
+      display: inline-block;
+      min-width: 200px;
+    }
+    
+    .item-content {
+      color: #6b7280;
+    }
+    
+    code {
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      color: #dc2626;
+    }
+    
+    .formula-box {
+      background: #fafafa;
+      padding: 16px;
+      border-radius: 8px;
+      margin: 16px 0;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      border: 1px solid #e7e5e4;
+    }
+    
+    .step-box {
+      background: #fafafa;
+      padding: 12px 20px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border-left: 3px solid #0f766e;
+    }
+    
+    .step-number {
+      font-weight: 700;
+      color: #0f766e;
+      display: inline-block;
+      margin-right: 8px;
+    }
+    
+    .checklist-item {
+      padding: 8px 0;
+      color: #374151;
+    }
+    
+    .checklist-item::before {
+      content: "✓ ";
+      color: #0f766e;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+    }
+    
+    th {
+      background: #0f766e;
+      color: white;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+    }
+    
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e7e5e4;
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .footer {
+      margin-top: 60px;
+      padding-top: 24px;
+      border-top: 2px solid #e7e5e4;
+      text-align: center;
+      color: #6b7280;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Time Series Lab</h1>
+    <p class="subtitle">User Manual for Interactive Learning</p>
+    
+    <div class="info-box">
+      <strong>Purpose:</strong> This interactive web application helps you learn time series analysis concepts including ARMA models, GARCH volatility modeling, and diagnostic techniques. All simulations run directly in your browser with real-time visualization.
+      <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #99f6e4;">
+        <strong>Intended Audience:</strong> This manual is written for students taking an introductory time series course and using the Time Series Lab webpage as a learning tool.
+      </div>
+    </div>
+
+    <h2>Getting Started</h2>
+    
+    <div class="section">
+      <h3>Navigation</h3>
+      <div class="item-row">
+        <span class="item-title">Home Page:</span>
+        <span class="item-content">Click any module card to enter that module</span>
+      </div>
+      <div class="item-row">
+        <span class="item-title">Top Navigation Bar:</span>
+        <span class="item-content">Switch between modules at any time</span>
+      </div>
+      <div class="item-row">
+        <span class="item-title">Return Home:</span>
+        <span class="item-content">Click "Home" button to return to main menu</span>
+      </div>
+    </div>
+
+    <h2>Module Guide</h2>
+
+    <h3>1. Basics Module</h3>
+    <p><strong>Purpose:</strong> Understand fundamental time series patterns and properties</p>
+    
+    <h4>Controls</h4>
+    <div class="item-row">
+      <span class="item-title">Data Type:</span>
+      <span class="item-content">Choose from 6 different series types</span>
+    </div>
+    <div style="margin-left: 20px; color: #6b7280; font-size: 14px;">
+      <p>→ White noise (Gaussian/Uniform): No autocorrelation</p>
+      <p>→ Random walk: Non-stationary with persistent drift</p>
+      <p>→ AAPL price: Trending stock price data</p>
+      <p>→ <strong>AAPL log-price:</strong> Stabilized variance through log transformation</p>
+      <p>→ AAPL log-return: Stationary returns</p>
+    </div>
+    
+    <div class="item-row">
+      <span class="item-title">Sample Size (n):</span>
+      <span class="item-content">Adjust series length from 100 to 1000</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">Random Seed:</span>
+      <span class="item-content">Set for reproducible results</span>
+    </div>
+
+    <h4>Tabs</h4>
+    <div class="step-box">
+      <span class="step-number">Time Series:</span> View the raw data plot over time
+    </div>
+    <div class="step-box">
+      <span class="step-number">ACF:</span> Autocorrelation function with confidence bands
+      <div style="margin-top: 8px; margin-left: 20px;">
+        <strong>Ljung-Box Test:</strong> Shows Q-statistic, p-value, and significance<br>
+        Interpretation: p-value &lt; 0.05 indicates significant autocorrelation
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">Histogram:</span> Distribution of values
+    </div>
+
+    <div class="info-box">
+      <strong>Learning Tips:</strong><br>
+      <div class="checklist-item">White noise shows flat ACF within confidence bands</div>
+      <div class="checklist-item">Random walk shows slowly decaying ACF (non-stationary)</div>
+      <div class="checklist-item">Log transformation stabilizes variance for price data</div>
+    </div>
+
+    <h3>2. ARMA Lab Module</h3>
+    <p><strong>Purpose:</strong> Explore autoregressive and moving average models</p>
+    
+    <h4>Controls</h4>
+    <div class="item-row">
+      <span class="item-title">Model Type:</span>
+      <span class="item-content">AR(1), AR(2), MA(1), MA(2), ARMA(2,1)</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">Parameters:</span>
+      <span class="item-content">Adjust φ (phi) and θ (theta) coefficients via sliders</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">Sample Size:</span>
+      <span class="item-content">200 to 1000 observations</span>
+    </div>
+
+    <h4>Tabs</h4>
+    <div class="step-box">
+      <span class="step-number">Time Series:</span> Simulated ARMA process
+    </div>
+    <div class="step-box">
+      <span class="step-number">ACF & PACF:</span> Identify model order
+      <div style="margin-top: 8px; margin-left: 20px;">
+        AR(p): PACF cuts off at lag p, ACF decays<br>
+        MA(q): ACF cuts off at lag q, PACF decays
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">Roots:</span> Check stationarity/invertibility
+      <div style="margin-top: 8px; margin-left: 20px;">
+        All roots must lie outside the unit circle
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">Forecast:</span> 10-step ahead predictions with 95% confidence intervals
+    </div>
+
+    <div class="info-box">
+      <strong>Key Concepts:</strong><br>
+      <div class="checklist-item">Stationarity: Series fluctuates around constant mean</div>
+      <div class="checklist-item">ACF/PACF patterns help identify appropriate model orders</div>
+    </div>
+
+    <h3>3. GARCH Lab Module</h3>
+    <p><strong>Purpose:</strong> Study conditional volatility and volatility clustering</p>
+    
+    <h4>Controls</h4>
+    <div class="item-row">
+      <span class="item-title">Model:</span>
+      <span class="item-content">Constant variance, ARCH(1), GARCH(1,1)</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">ω (omega):</span>
+      <span class="item-content">Base volatility level</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">α₁ (alpha):</span>
+      <span class="item-content">Reaction to recent shocks</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">β₁ (beta):</span>
+      <span class="item-content">Persistence of volatility</span>
+    </div>
+
+    <h4>Tabs</h4>
+    <div class="step-box">
+      <span class="step-number">Series & Volatility:</span> Returns and time-varying volatility (σₜ)
+    </div>
+    <div class="step-box">
+      <span class="step-number">ACF of |r| and r²:</span> Detect volatility clustering
+      <div style="margin-top: 8px; margin-left: 20px;">
+        Returns may show no autocorrelation<br>
+        Absolute/squared returns show significant autocorrelation
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">Volatility Forecast:</span> 20-step ahead σₜ predictions
+      <div style="margin-top: 8px; margin-left: 20px;">
+        Forecasts converge to long-run variance: σ² = ω/(1 - α₁ - β₁)<br>
+        Persistence (α₁ + β₁) near 1 means slow decay
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Learning Tips:</strong><br>
+      <div class="checklist-item">Volatility clustering: High volatility periods cluster together</div>
+      <div class="checklist-item">GARCH captures this with time-varying conditional variance</div>
+    </div>
+
+    <h3>4. Diagnostics Module</h3>
+    <p><strong>Purpose:</strong> Check model adequacy through residual analysis</p>
+    
+    <h4>Controls</h4>
+    <div class="item-row">
+      <span class="item-title">Data Source:</span>
+      <span class="item-content">Simulated ARMA, GARCH, or AAPL returns</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">Model to Fit:</span>
+      <span class="item-content">AR(1), ARMA(1,1), ARMA(2,2), ARMA(2,2)+GARCH(1,1)</span>
+    </div>
+
+    <h4>Tabs</h4>
+    <div class="step-box">
+      <span class="step-number">Residuals:</span> Standardized residuals (ε̂ₜ* = ε̂ₜ / σ̂ₜ)
+      <div style="margin-top: 8px; margin-left: 20px;">
+        ACF should show no significant spikes
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">Squared Residuals:</span> ACF of (ε̂ₜ*)² checks for remaining volatility clustering
+      <div style="margin-top: 8px; margin-left: 20px;">
+        Significant spikes suggest need for GARCH model
+      </div>
+    </div>
+    <div class="step-box">
+      <span class="step-number">QQ Plot:</span> Compare residuals to normal distribution
+      <div style="margin-top: 8px; margin-left: 20px;">
+        Deviations from diagonal indicate non-normality
+      </div>
+    </div>
+
+    <div class="warning-box">
+      <strong>Model Adequacy Checklist:</strong><br>
+      <div class="checklist-item">Standardized residuals have mean ≈ 0, variance ≈ 1</div>
+      <div class="checklist-item">ACF of ε̂ₜ* shows no significant spikes</div>
+      <div class="checklist-item">ACF of (ε̂ₜ*)² shows no spikes</div>
+      <div class="checklist-item">QQ plot points lie on diagonal</div>
+    </div>
+
+    <h4>Formula Reference</h4>
+    <p>The module displays key diagnostic formulas:</p>
+    
+    <div class="formula-box">
+      Standardized residuals: ε̂ₜ* = ε̂ₜ / σ̂ₜ
+    </div>
+    
+    <div class="formula-box">
+      Ljung-Box test: Q(m) = n(n+2) Σ[k=1 to m] ρ̂ₖ² / (n-k-1)<br>
+      Tests H₀: ρ₁ = ρ₂ = ... = ρₘ = 0<br>
+      Under H₀, Q ~ χ²(m). Reject if p-value &lt; 0.05
+    </div>
+
+    <h3>5. Case Study Module</h3>
+    <p><strong>Purpose:</strong> Apply complete modeling pipeline to real stock data</p>
+    
+    <h4>Analysis Steps</h4>
+    <div class="step-box">
+      <span class="step-number">Step 1:</span> Data & Transformation - Compare raw price vs log-returns
+    </div>
+    <div class="step-box">
+      <span class="step-number">Step 2:</span> Stationarity Checks - Verify returns are stationary via ACF
+    </div>
+    <div class="step-box">
+      <span class="step-number">Step 3:</span> Mean Model (ARMA) - Fit model to capture autocorrelation
+    </div>
+    <div class="step-box">
+      <span class="step-number">Step 4:</span> Volatility Model (GARCH) - Model time-varying volatility
+    </div>
+    <div class="step-box">
+      <span class="step-number">Step 5:</span> Forecast - 10-step ahead predictions with confidence intervals
+    </div>
+
+    <p><strong>Workflow:</strong> Start with Step 1 and progress sequentially. Each step builds on previous analysis to demonstrate real-world application.</p>
+
+    <h2>Tips for Learning</h2>
+
+    <h3>Recommended Learning Path</h3>
+    <div class="step-box">
+      <span class="step-number">1.</span> Start with <strong>Basics</strong> to understand white noise vs non-stationary processes
+    </div>
+    <div class="step-box">
+      <span class="step-number">2.</span> Move to <strong>ARMA Lab</strong> to learn mean modeling
+    </div>
+    <div class="step-box">
+      <span class="step-number">3.</span> Study <strong>GARCH Lab</strong> for volatility modeling
+    </div>
+    <div class="step-box">
+      <span class="step-number">4.</span> Use <strong>Diagnostics</strong> to validate models
+    </div>
+    <div class="step-box">
+      <span class="step-number">5.</span> Complete <strong>Case Study</strong> to see full pipeline
+    </div>
+
+    <h3>Interactive Exploration</h3>
+    <div class="checklist-item">Adjust parameters and observe immediate changes</div>
+    <div class="checklist-item">Compare different model specifications</div>
+    <div class="checklist-item">Note how ACF/PACF patterns change with model type</div>
+    <div class="checklist-item">Check diagnostic plots for each fitted model</div>
+
+    <h3>Common Patterns to Recognize</h3>
+    <div class="item-row">
+      <span class="item-title">White noise:</span>
+      <span class="item-content">Flat ACF, no patterns</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">AR process:</span>
+      <span class="item-content">Exponential ACF decay, PACF cutoff</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">MA process:</span>
+      <span class="item-content">ACF cutoff, exponential PACF decay</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">GARCH process:</span>
+      <span class="item-content">Clustered volatility, autocorrelated squared returns</span>
+    </div>
+
+    <h2>Technical Notes</h2>
+
+    <h3>Statistical Tests</h3>
+    <div class="item-row">
+      <span class="item-title">Ljung-Box Test:</span>
+      <span class="item-content">Tests joint significance of autocorrelations</span>
+    </div>
+    <div style="margin-left: 220px; color: #6b7280; font-size: 14px; margin-top: 4px; margin-bottom: 8px;">
+      H₀: No autocorrelation up to lag m<br>
+      Reject if p-value &lt; 0.05
+    </div>
+    
+    <div class="item-row">
+      <span class="item-title">Confidence Bands:</span>
+      <span class="item-content">95% confidence intervals based on ±1.96/√n</span>
+    </div>
+
+    <h3>Model Parameters</h3>
+    <div class="item-row">
+      <span class="item-title">Stationarity (AR):</span>
+      <span class="item-content">All characteristic roots outside unit circle</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">Invertibility (MA):</span>
+      <span class="item-content">All roots outside unit circle</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">GARCH Stationarity:</span>
+      <span class="item-content">α₁ + β₁ &lt; 1</span>
+    </div>
+
+    <h3>Forecasting</h3>
+    <div class="checklist-item">ARMA forecasts converge to mean for stationary processes</div>
+    <div class="checklist-item">GARCH volatility forecasts converge to long-run variance</div>
+    <div class="checklist-item">Confidence intervals widen with forecast horizon</div>
+
+    <h2>Quick Reference</h2>
+
+    <h3>Key Formulas</h3>
+    <table>
+      <tr>
+        <th>Model</th>
+        <th>Formula</th>
+      </tr>
+      <tr>
+        <td>ACF</td>
+        <td>ρₖ = Cov(Xₜ, Xₜ₋ₖ) / Var(Xₜ)</td>
+      </tr>
+      <tr>
+        <td>AR(1)</td>
+        <td>Xₜ = φXₜ₋₁ + εₜ</td>
+      </tr>
+      <tr>
+        <td>MA(1)</td>
+        <td>Xₜ = εₜ + θεₜ₋₁</td>
+      </tr>
+      <tr>
+        <td>GARCH(1,1)</td>
+        <td>σₜ² = ω + α₁εₜ₋₁² + β₁σₜ₋₁²</td>
+      </tr>
+      <tr>
+        <td>Standardized Residuals</td>
+        <td>ε̂ₜ* = ε̂ₜ / σ̂ₜ</td>
+      </tr>
+    </table>
+
+    <h3>Notation</h3>
+    <div class="item-row">
+      <span class="item-title">εₜ</span>
+      <span class="item-content">Innovation/error term</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">σₜ</span>
+      <span class="item-content">Conditional standard deviation</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">ρₖ</span>
+      <span class="item-content">Autocorrelation at lag k</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">φ, θ</span>
+      <span class="item-content">ARMA coefficients</span>
+    </div>
+    <div class="item-row">
+      <span class="item-title">ω, α, β</span>
+      <span class="item-content">GARCH parameters</span>
+    </div>
+
+    <h2>Troubleshooting</h2>
+
+    <div class="item-row">
+      <span class="item-title">Issue:</span>
+      <span class="item-content">Plots not displaying</span>
+    </div>
+    <div style="margin-left: 220px; color: #6b7280; font-size: 14px; margin-top: 4px; margin-bottom: 12px;">
+      Solution: Ensure JavaScript is enabled, refresh page
+    </div>
+
+    <div class="item-row">
+      <span class="item-title">Issue:</span>
+      <span class="item-content">Random seed not working</span>
+    </div>
+    <div style="margin-left: 220px; color: #6b7280; font-size: 14px; margin-top: 4px; margin-bottom: 12px;">
+      Solution: Enter a numeric seed value, click "Generate Series"
+    </div>
+
+    <div class="item-row">
+      <span class="item-title">Issue:</span>
+      <span class="item-content">Understanding test results</span>
+    </div>
+    <div style="margin-left: 220px; color: #6b7280; font-size: 14px; margin-top: 4px; margin-bottom: 12px;">
+      Solution: Read the "Quick Interpretation" panel in each module
+    </div>
+
+    <div class="footer">
+      <strong>Version:</strong> Enhanced Edition<br>
+      <strong>Last Updated:</strong> January 2026<br><br>
+      For questions or feedback, refer to the in-app interpretations or consult a time series textbook for theoretical foundations.
+    </div>
+  </div>
+</body>
+</html>

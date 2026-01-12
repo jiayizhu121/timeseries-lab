@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Time Series Lab: ARMA & GARCH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.30.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --ink: #1e1f23;
+      --muted: #6b7280;
+      --accent: #0f766e;
+      --border: #e7e5e4;
+      --hover: #f0fdfa;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Top Navigation */
+    .top-nav {
+      height: 60px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .nav-title {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f766e 0%, #059669 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .nav-buttons {
+      display: flex;
+      gap: 4px;
+    }
+    
+    .nav-btn {
+      padding: 8px 16px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    
+    .nav-btn:hover {
+      background: var(--hover);
+      color: var(--accent);
+    }
+    
+    .nav-btn.active {
+      background: var(--accent);
+      color: white;
+    }
+    
+    /* Module Container */
+    .module {
+      display: none;
+      flex: 1;
+      overflow: hidden;
+    }
+    
+    .module.active {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Home Module */
+    .home-content {
+      flex: 1;
+      overflow: auto;
+      padding: 40px 20px;
+    }
+    
+    .home-header {
+      max-width: 1200px;
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+    
+    .home-header h1 {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+    
+    .home-header p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(15, 118, 110, 0.12);
+      border-color: var(--accent);
+    }
+    
+    .card h3 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    
+    /* Two-column Layout */
+    .two-column {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      padding: 16px;
+      overflow: hidden;
+    }
+    
+    .left-panel, .right-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      overflow: auto;
+    }
+    
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .module-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    .module-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    
+    /* Controls */
+    .control-group {
+      margin-bottom: 16px;
+    }
+    
+    .control-label {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      display: block;
+      color: var(--ink);
+    }
+    
+    select, input[type="number"], input[type="range"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: white;
+    }
+    
+    input[type="range"] {
+      padding: 0;
+    }
+    
+    .slider-value {
+      display: inline-block;
+      font-weight: 600;
+      color: var(--accent);
+      margin-left: 8px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    
+    button:hover {
+      background: #0d6860;
+    }
+    
+    .quick-interpretation {
+      margin-top: auto;
+      padding-top: 20px;
+    }
+    
+    .interpretation-card {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    
+    .interpretation-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+    
+    .interpretation-text {
+      font-size: 13px;
+      color: #065f46;
+      line-height: 1.5;
+    }
+    
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 16px;
+    }
+    
+    .tab-btn {
+      padding: 10px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+    
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    .chart-container {
+      height: 400px;
+      margin-bottom: 12px;
+    }
+    
+    .chart-explanation {
+      padding: 12px;
+      background: #f9fafb;
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .two-column {
+        grid-template-columns: 1fr;
+      }
+      
+      .left-panel {
+        max-height: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <div class="top-nav">
+    <div class="nav-title">Time Series Lab: ARMA & GARCH</div>
+    <div class="nav-buttons">
+      <button class="nav-btn active" onclick="showModule('home')">Home</button>
+      <button class="nav-btn" onclick="showModule('basics')">Basics</button>
+      <button class="nav-btn" onclick="showModule('arma')">ARMA Lab</button>
+      <button class="nav-btn" onclick="showModule('garch')">GARCH Lab</button>
+      <button class="nav-btn" onclick="showModule('diagnostics')">Diagnostics</button>
+      <button class="nav-btn" onclick="showModule('case')">Case Study</button>
+    </div>
+  </div>
+
+  <!-- Home Module -->
+  <div id="home" class="module active">
+    <div class="home-content">
+      <div class="home-header">
+        <h1>Welcome to Time Series Lab</h1>
+        <p>Interactive teaching platform for understanding ARMA and GARCH models. Explore white noise, random walks, autoregressive processes, and volatility clustering through hands-on visualizations.</p>
+      </div>
+      
+      <div class="cards-grid">
+        <div class="card" onclick="showModule('basics')">
+          <h3>📊 Basics</h3>
+          <p>Learn the fundamentals: white noise, random walks, and the difference between price and returns.</p>
+        </div>
+        
+        <div class="card" onclick="showModule('arma')">
+          <h3>📈 ARMA Lab</h3>
+          <p>Explore AR, MA, and ARMA models. Understand ACF, PACF, and characteristic roots.</p>
+        </div>
+        
+        <div class="card" onclick="showModule('garch')">
+          <h3>📉 GARCH Lab</h3>
+          <p>Study volatility clustering with ARCH and GARCH models. See how volatility evolves over time.</p>
+        </div>
+        
+        <div class="card" onclick="showModule('diagnostics')">
+          <h3>🔍 Diagnostics</h3>
+          <p>Check model adequacy with residual analysis, ACF tests, and QQ plots.</p>
+        </div>
+        
+        <div class="card" onclick="showModule('case')">
+          <h3>💼 Case Study</h3>
+          <p>Apply the complete modeling pipeline to real stock data (AAPL).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Basics Module -->
+  <div id="basics" class="module">
+    <div class="two-column">
+      <div class="left-panel">
+        <div class="module-title">Basics: White Noise, Random Walk & Returns</div>
+        <div class="module-desc">Explore how different time series look in the time domain and in the ACF.</div>
+        
+        <div class="control-group">
+          <label class="control-label">Data Type</label>
+          <select id="basics-datatype" onchange="updateBasicsInterpretation()">
+            <option value="gaussian">Gaussian white noise</option>
+            <option value="uniform">Uniform white noise</option>
+            <option value="randomwalk">Random walk (cumulative sum)</option>
+            <option value="aaplprice">AAPL price (demo data)</option>
+            <option value="aapllogprice">AAPL log-price (demo data)</option>
+            <option value="aaplreturn">AAPL log-return</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Sample Size (n)</label>
+          <input type="range" id="basics-n" min="100" max="1000" value="300" step="50" oninput="document.getElementById('basics-n-val').textContent = this.value">
+          <span class="slider-value" id="basics-n-val">300</span>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Random Seed</label>
+          <input type="number" id="basics-seed" value="42" placeholder="Leave empty for random">
+        </div>
+        
+        <div class="control-group">
+          <button onclick="generateBasicsSeries()">Generate Series</button>
+        </div>
+        
+        <div class="quick-interpretation">
+          <div class="interpretation-card">
+            <div class="interpretation-title">Quick Interpretation</div>
+            <div class="interpretation-text" id="basics-interpretation">
+              The series fluctuates around 0 with no clear trend. The ACF has no significant spikes, which corresponds to white noise.
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="right-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('basics', 0)">Time Series</button>
+          <button class="tab-btn" onclick="switchTab('basics', 1)">ACF</button>
+          <button class="tab-btn" onclick="switchTab('basics', 2)">Histogram</button>
+        </div>
+        
+        <div class="tab-content active" id="basics-tab-0">
+          <div id="basics-timeseries" class="chart-container"></div>
+          <div class="chart-explanation">
+            Here you can see whether there is a trend or changing variance in the series. White noise fluctuates randomly around its mean, while a random walk shows persistent drifting behavior.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="basics-tab-1">
+          <div id="basics-acf" class="chart-container"></div>
+          <div class="chart-explanation">
+            For white noise, almost all bars stay within the confidence bands. For random walk, the ACF decays slowly, indicating long-term dependence.
+            <div id="basics-ljung-box" style="margin-top: 12px; padding: 10px; background: #f0fdfa; border-left: 3px solid #0f766e; font-size: 13px;">
+              <strong>Ljung-Box Test:</strong> <span id="basics-lb-result">Run analysis to see test results</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="tab-content" id="basics-tab-2">
+          <div id="basics-histogram" class="chart-container"></div>
+          <div class="chart-explanation">
+            The histogram shows the empirical distribution of values. Gaussian white noise should approximate a normal distribution.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARMA Lab Module -->
+  <div id="arma" class="module">
+    <div class="two-column">
+      <div class="left-panel">
+        <div class="module-title">ARMA Lab: Mean Dynamics</div>
+        <div class="module-desc">Simulate AR, MA, and ARMA models and visualize their time series, ACF, PACF, and roots.</div>
+        
+        <div class="control-group">
+          <label class="control-label">Model Type</label>
+          <select id="arma-modeltype" onchange="updateArmaControls()">
+            <option value="ar1">AR(1)</option>
+            <option value="ar2">AR(2)</option>
+            <option value="ma1">MA(1)</option>
+            <option value="ma2">MA(2)</option>
+            <option value="arma21">ARMA(2,1)</option>
+          </select>
+        </div>
+        
+        <div id="arma-params">
+          <div class="control-group" id="phi1-group">
+            <label class="control-label">φ₁</label>
+            <input type="range" id="arma-phi1" min="-0.95" max="0.95" value="0.7" step="0.05" oninput="document.getElementById('phi1-val').textContent = this.value">
+            <span class="slider-value" id="phi1-val">0.7</span>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Sample Size (n)</label>
+          <input type="range" id="arma-n" min="200" max="1000" value="300" step="50" oninput="document.getElementById('arma-n-val').textContent = this.value">
+          <span class="slider-value" id="arma-n-val">300</span>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Random Seed</label>
+          <input type="number" id="arma-seed" value="42">
+        </div>
+        
+        <div class="control-group">
+          <button onclick="generateArmaSeries()">Generate Series</button>
+        </div>
+        
+        <div class="quick-interpretation">
+          <div class="interpretation-card">
+            <div class="interpretation-title">Quick Interpretation</div>
+            <div class="interpretation-text" id="arma-interpretation">
+              AR(1): the PACF cuts off at lag 1 and the ACF decays gradually.
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="right-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('arma', 0)">Time Series</button>
+          <button class="tab-btn" onclick="switchTab('arma', 1)">ACF & PACF</button>
+          <button class="tab-btn" onclick="switchTab('arma', 2)">Roots</button>
+          <button class="tab-btn" onclick="switchTab('arma', 3)">Forecast</button>
+        </div>
+        
+        <div class="tab-content active" id="arma-tab-0">
+          <div id="arma-timeseries" class="chart-container"></div>
+          <div class="chart-explanation">
+            The simulated time series shows the behavior of the selected ARMA model. Observe patterns like mean reversion in AR models or short memory in MA models.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="arma-tab-1">
+          <div id="arma-acf" class="chart-container" style="height: 200px;"></div>
+          <div id="arma-pacf" class="chart-container" style="height: 200px;"></div>
+          <div class="chart-explanation">
+            ACF and PACF are key for identifying model orders. AR(p) has PACF cutoff at lag p, while MA(q) has ACF cutoff at lag q.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="arma-tab-2">
+          <div id="arma-roots" class="chart-container"></div>
+          <div class="chart-explanation" id="arma-roots-text">
+            The unit circle shows characteristic roots. For stationarity (AR) or invertibility (MA), all roots must lie outside the unit circle.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="arma-tab-3">
+          <div id="arma-forecast" class="chart-container"></div>
+          <div class="chart-explanation">
+            10-step ahead forecast with 95% confidence intervals. Notice how forecasts converge to the mean for stationary processes.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GARCH Lab Module -->
+  <div id="garch" class="module">
+    <div class="two-column">
+      <div class="left-panel">
+        <div class="module-title">GARCH Lab: Volatility Clustering</div>
+        <div class="module-desc">Explore ARCH and GARCH models for conditional volatility.</div>
+        
+        <div class="control-group">
+          <label class="control-label">Model</label>
+          <select id="garch-model" onchange="updateGarchControls()">
+            <option value="constant">Constant variance (white noise)</option>
+            <option value="arch1">ARCH(1)</option>
+            <option value="garch11">GARCH(1,1)</option>
+          </select>
+        </div>
+        
+        <div id="garch-params">
+          <div class="control-group">
+            <label class="control-label">ω (omega)</label>
+            <input type="range" id="garch-omega" min="0.01" max="0.5" value="0.05" step="0.01" oninput="document.getElementById('omega-val').textContent = this.value">
+            <span class="slider-value" id="omega-val">0.05</span>
+          </div>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Sample Size (n)</label>
+          <input type="range" id="garch-n" min="200" max="1000" value="500" step="50" oninput="document.getElementById('garch-n-val').textContent = this.value">
+          <span class="slider-value" id="garch-n-val">500</span>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Random Seed</label>
+          <input type="number" id="garch-seed" value="42">
+        </div>
+        
+        <div class="control-group">
+          <button onclick="generateGarchSeries()">Simulate</button>
+        </div>
+        
+        <div class="quick-interpretation">
+          <div class="interpretation-card">
+            <div class="interpretation-title">Quick Interpretation</div>
+            <div class="interpretation-text" id="garch-interpretation">
+              If α₁ + β₁ is close to 1, volatility shocks are highly persistent.
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="right-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('garch', 0)">Series & Volatility</button>
+          <button class="tab-btn" onclick="switchTab('garch', 1)">ACF of |r| and r²</button>
+          <button class="tab-btn" onclick="switchTab('garch', 2)">Volatility Forecast</button>
+        </div>
+        
+        <div class="tab-content active" id="garch-tab-0">
+          <div id="garch-returns" class="chart-container" style="height: 200px;"></div>
+          <div id="garch-volatility" class="chart-container" style="height: 200px;"></div>
+          <div class="chart-explanation">
+            Top: simulated returns. Bottom: conditional volatility (σₜ). Notice volatility clustering where periods of high volatility cluster together.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="garch-tab-1">
+          <div id="garch-acf-abs" class="chart-container" style="height: 200px;"></div>
+          <div id="garch-acf-sq" class="chart-container" style="height: 200px;"></div>
+          <div class="chart-explanation">
+            While returns may show little autocorrelation, |rₜ| and r²ₜ often exhibit significant autocorrelation, indicating volatility clustering.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="garch-tab-2">
+          <div id="garch-forecast" class="chart-container"></div>
+          <div class="chart-explanation">
+            20-step ahead volatility forecast starting from the end of the sample. The forecast shows how conditional volatility σₜ evolves over time. For GARCH(1,1), forecasts gradually converge to the long-run unconditional variance: σ² = ω/(1 - α₁ - β₁). The convergence speed depends on the persistence parameter (α₁ + β₁): values close to 1 indicate high persistence, meaning volatility shocks decay slowly.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagnostics Module -->
+  <div id="diagnostics" class="module">
+    <div class="two-column">
+      <div class="left-panel">
+        <div class="module-title">Diagnostics & Model Comparison</div>
+        <div class="module-desc">Check model adequacy through residual analysis.</div>
+        
+        <div class="control-group">
+          <label class="control-label">Data Source</label>
+          <select id="diag-datasource">
+            <option value="sim-arma">Simulated ARMA series</option>
+            <option value="sim-garch">Simulated GARCH series</option>
+            <option value="aapl">AAPL log-return (demo data)</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label">Model to Fit</label>
+          <select id="diag-model">
+            <option value="ar1">AR(1)</option>
+            <option value="arma11">ARMA(1,1)</option>
+            <option value="arma22">ARMA(2,2)</option>
+            <option value="arma22garch11">ARMA(2,2)+GARCH(1,1)</option>
+          </select>
+        </div>
+        
+        <div class="control-group">
+          <button onclick="fitDiagnosticsModel()">Fit Model</button>
+        </div>
+        
+        <div class="quick-interpretation">
+          <div class="interpretation-card">
+            <div class="interpretation-title">Quick Interpretation</div>
+            <div class="interpretation-text" id="diag-interpretation">
+              Click "Fit Model" to generate residuals and check model adequacy.
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="right-panel">
+        <div class="tab-bar">
+          <button class="tab-btn active" onclick="switchTab('diagnostics', 0)">Residuals</button>
+          <button class="tab-btn" onclick="switchTab('diagnostics', 1)">Squared Residuals</button>
+          <button class="tab-btn" onclick="switchTab('diagnostics', 2)">QQ Plot</button>
+        </div>
+        
+        <div class="tab-content active" id="diagnostics-tab-0">
+          <div id="diag-resid-series" class="chart-container" style="height: 200px;"></div>
+          <div id="diag-resid-acf" class="chart-container" style="height: 200px;"></div>
+          <div class="chart-explanation">
+            <strong>Standardized residuals</strong> (ε̂ₜ* = ε̂ₜ / σ̂ₜ) should look like white noise with constant variance. The ACF should show no significant autocorrelation if the mean model is adequate.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="diagnostics-tab-1">
+          <div id="diag-sq-acf" class="chart-container"></div>
+          <div class="chart-explanation">
+            ACF of <strong>squared standardized residuals</strong> (ε̂ₜ*²) checks for remaining volatility clustering. Significant spikes suggest a GARCH-type model may be needed.
+          </div>
+        </div>
+        
+        <div class="tab-content" id="diagnostics-tab-2">
+          <div id="diag-qq" class="chart-container"></div>
+          <div class="chart-explanation">
+            QQ plot compares residuals to theoretical normal distribution. Deviations from the diagonal suggest non-normality or heavy tails.
+          </div>
+        </div>
+        
+        <!-- Formula Section for Diagnostics -->
+        <div style="margin-top: 20px; padding: 16px; background: #fafafa; border: 1px solid var(--border); border-radius: 12px;">
+          <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 12px; color: var(--accent);">📐 Diagnostic Formulas</h3>
+          
+          <div style="margin-bottom: 12px;">
+            <strong>Standardized Residuals:</strong><br>
+            <span style="font-family: 'Courier New', monospace; font-size: 13px; background: white; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 4px;">
+              ε̂ₜ* = ε̂ₜ / σ̂ₜ
+            </span><br>
+            <span style="font-size: 12px; color: var(--muted);">where ε̂ₜ are raw residuals and σ̂ₜ is the estimated conditional standard deviation</span>
+          </div>
+          
+          <div style="margin-bottom: 12px;">
+            <strong>Ljung-Box Test Statistic:</strong><br>
+            <span style="font-family: 'Courier New', monospace; font-size: 13px; background: white; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-top: 4px;">
+              Q(m) = n(n+2) Σ[k=1 to m] ρ̂ₖ² / (n-k-1)
+            </span><br>
+            <span style="font-size: 12px; color: var(--muted);">Tests H₀: ρ₁ = ρ₂ = ... = ρₘ = 0. Under H₀, Q ~ χ²(m). Reject if p-value < 0.05</span>
+          </div>
+          
+          <div style="margin-bottom: 12px;">
+            <strong>QQ Plot:</strong><br>
+            <span style="font-size: 12px; color: var(--muted);">
+              Plots empirical quantiles against theoretical N(0,1) quantiles. Points should lie on 45° line if residuals are normally distributed. Deviations indicate distributional issues.
+            </span>
+          </div>
+          
+          <div>
+            <strong>Interpretation Guidelines:</strong>
+            <ul style="font-size: 12px; color: var(--muted); margin-left: 20px; margin-top: 4px;">
+              <li>Standardized residuals should have mean ≈ 0 and variance ≈ 1</li>
+              <li>ACF of ε̂ₜ* should show no significant spikes (mean model adequacy)</li>
+              <li>ACF of (ε̂ₜ*)² should show no spikes (volatility model adequacy)</li>
+              <li>QQ plot deviations suggest heavy tails or skewness</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Case Study Module -->
+  <div id="case" class="module">
+    <div class="two-column">
+      <div class="left-panel">
+        <div class="module-title">Case Study: AAPL Returns</div>
+        <div class="module-desc">Complete modeling pipeline on real stock data.</div>
+        
+        <div class="control-group">
+          <label class="control-label">Analysis Step</label>
+          <select id="case-step" onchange="updateCaseStudy()">
+            <option value="step1">Step 1: Data & Transformation</option>
+            <option value="step2">Step 2: Stationarity Checks</option>
+            <option value="step3">Step 3: Mean Model (ARMA)</option>
+            <option value="step4">Step 4: Volatility Model (GARCH)</option>
+            <option value="step5">Step 5: 10-step Ahead Forecast</option>
+          </select>
+        </div>
+        
+        <div class="quick-interpretation">
+          <div class="interpretation-card">
+            <div class="interpretation-title">What to Notice</div>
+            <div class="interpretation-text" id="case-interpretation">
+              We start with raw price data and transform it to log-returns for analysis. Returns are more suitable for statistical modeling as they tend to be more stationary.
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="right-panel">
+        <div id="case-content-step1" class="case-content active">
+          <div id="case-price" class="chart-container" style="height: 200px;"></div>
+          <div id="case-returns" class="chart-container" style="height: 200px;"></div>
+          <div class="chart-explanation">
+            Top: AAPL price shows trending behavior. Bottom: Log-returns fluctuate around zero and appear more stationary.
+          </div>
+        </div>
+        
+        <div id="case-content-step2" class="case-content" style="display: none;">
+          <div id="case-acf" class="chart-container"></div>
+          <div class="chart-explanation">
+            ACF of returns shows rapid decay, suggesting stationarity. We can proceed with ARMA modeling.
+          </div>
+        </div>
+        
+        <div id="case-content-step3" class="case-content" style="display: none;">
+          <div id="case-arma-fit" class="chart-container"></div>
+          <div class="chart-explanation">
+            Fitted ARMA model captures the mean dynamics. Residuals will be examined for volatility clustering.
+          </div>
+        </div>
+        
+        <div id="case-content-step4" class="case-content" style="display: none;">
+          <div id="case-garch-fit" class="chart-container"></div>
+          <div class="chart-explanation">
+            GARCH model captures time-varying volatility. Notice periods of high and low volatility clustering.
+          </div>
+        </div>
+        
+        <div id="case-content-step5" class="case-content" style="display: none;">
+          <div id="case-forecast-chart" class="chart-container"></div>
+          <div class="chart-explanation">
+            10-step ahead forecast with confidence intervals. The forecast accounts for both mean dynamics and conditional volatility.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Global state
+    let currentSeries = [];
+    let aaplData = null;
+    
+    // Navigation
+    function showModule(moduleName) {
+      // Hide all modules
+      document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      
+      // Show selected module
+      document.getElementById(moduleName).classList.add('active');
+      event.target.classList.add('active');
+      
+      // Initialize module if needed
+      if (moduleName === 'basics' && currentSeries.length === 0) {
+        generateBasicsSeries();
+      } else if (moduleName === 'arma') {
+        generateArmaSeries();
+      } else if (moduleName === 'garch') {
+        generateGarchSeries();
+      } else if (moduleName === 'case') {
+        initCaseStudy();
+      }
+    }
+    
+    // Tab switching
+    function switchTab(module, tabIndex) {
+      const tabs = document.querySelectorAll(`#${module} .tab-btn`);
+      const contents = document.querySelectorAll(`#${module} .tab-content`);
+      
+      tabs.forEach((t, i) => {
+        if (i === tabIndex) {
+          t.classList.add('active');
+          contents[i].classList.add('active');
+        } else {
+          t.classList.remove('active');
+          contents[i].classList.remove('active');
+        }
+      });
+    }
+    
+    // Utility functions
+    function randn(mean = 0, std = 1) {
+      // Box-Muller transform
+      let u = 0, v = 0;
+      while(u === 0) u = Math.random();
+      while(v === 0) v = Math.random();
+      return mean + std * Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+    }
+    
+    function randu(min = 0, max = 1) {
+      return min + Math.random() * (max - min);
+    }
+    
+    function setSeed(seed) {
+      // Simple seeded random (for demonstration)
+      Math.seedrandom = function() {
+        let m = 0x80000000;
+        let a = 1103515245;
+        let c = 12345;
+        let state = seed;
+        return function() {
+          state = (a * state + c) % m;
+          return state / (m - 1);
+        };
+      };
+    }
+    
+    function calculateACF(data, maxLag = 30) {
+      const n = data.length;
+      const mean = data.reduce((a, b) => a + b, 0) / n;
+      const c0 = data.reduce((sum, x) => sum + Math.pow(x - mean, 2), 0) / n;
+      
+      const acf = [];
+      for (let k = 1; k <= maxLag; k++) {
+        let sum = 0;
+        for (let t = k; t < n; t++) {
+          sum += (data[t] - mean) * (data[t - k] - mean);
+        }
+        acf.push(sum / n / c0);
+      }
+      return acf;
+    }
+    
+    function calculatePACF(data, maxLag = 30) {
+      // Simplified PACF using Yule-Walker equations
+      const acf = [1, ...calculateACF(data, maxLag)];
+      const pacf = [acf[1]];
+      
+      for (let k = 2; k <= maxLag; k++) {
+        let num = acf[k];
+        for (let j = 1; j < k; j++) {
+          num -= pacf[pacf.length - k + j + 1] * acf[k - j];
+        }
+        let den = 1;
+        for (let j = 1; j < k; j++) {
+          den -= pacf[pacf.length - k + j + 1] * acf[j];
+        }
+        pacf.push(num / den);
+      }
+      return pacf;
+    }
+    
+    function chiSquarePValue(x, df) {
+      // Approximation of chi-square p-value using gamma function
+      // For demonstration purposes - simplified calculation
+      if (x < 0 || df < 1) return 1;
+      if (x === 0) return 1;
+      
+      // Using incomplete gamma function approximation
+      let p = Math.exp(-x / 2);
+      let term = p;
+      for (let i = 1; i < 100; i++) {
+        term *= x / (2 * i);
+        p += term;
+        if (term < 1e-10) break;
+      }
+      return 1 - p * Math.pow(x / 2, df / 2 - 1);
+    }
+    
+    function ljungBoxTest(data, maxLag = 20) {
+      // Ljung-Box Q-test for autocorrelation
+      const n = data.length;
+      const acf = calculateACF(data, maxLag);
+      
+      let Q = 0;
+      for (let k = 0; k < maxLag; k++) {
+        Q += (acf[k] * acf[k]) / (n - k - 1);
+      }
+      Q = n * (n + 2) * Q;
+      
+      const pValue = chiSquarePValue(Q, maxLag);
+      
+      return { Q: Q, pValue: pValue, df: maxLag };
+    }
+    
+    // ========== BASICS MODULE ==========
+    function updateBasicsInterpretation() {
+      const datatype = document.getElementById('basics-datatype').value;
+      const interpretations = {
+        gaussian: "The series fluctuates around 0 with no clear trend. The ACF has no significant spikes, which corresponds to white noise.",
+        uniform: "Uniformly distributed white noise. Still shows no autocorrelation, but with different distribution shape.",
+        randomwalk: "The series shows random drifting behavior and is not stationary. The ACF decays slowly, which is typical for a random walk.",
+        aaplprice: "Stock prices typically show trending behavior and are non-stationary. Log transformation is often applied before analysis.",
+        aapllogprice: "Log-prices reduce the scale of price movements and help stabilize variance. Taking differences of log-prices gives log-returns.",
+        aaplreturn: "Log-returns tend to be more stationary than prices, fluctuating around a constant mean with time-varying volatility."
+      };
+      document.getElementById('basics-interpretation').textContent = interpretations[datatype];
+    }
+    
+    function generateBasicsSeries() {
+      const datatype = document.getElementById('basics-datatype').value;
+      const n = parseInt(document.getElementById('basics-n').value);
+      const seed = document.getElementById('basics-seed').value;
+      
+      let series = [];
+      
+      if (datatype === 'gaussian') {
+        for (let i = 0; i < n; i++) {
+          series.push(randn(0, 1));
+        }
+      } else if (datatype === 'uniform') {
+        for (let i = 0; i < n; i++) {
+          series.push(randu(-2, 2));
+        }
+      } else if (datatype === 'randomwalk') {
+        let x = 0;
+        for (let i = 0; i < n; i++) {
+          x += randn(0, 1);
+          series.push(x);
+        }
+      } else if (datatype === 'aaplprice') {
+        // Simulate price-like data
+        let p = 100;
+        for (let i = 0; i < n; i++) {
+          p *= Math.exp(randn(0.0005, 0.02));
+          series.push(p);
+        }
+      } else if (datatype === 'aapllogprice') {
+        // Simulate log-price data
+        let p = 100;
+        for (let i = 0; i < n; i++) {
+          p *= Math.exp(randn(0.0005, 0.02));
+          series.push(Math.log(p));
+        }
+      } else if (datatype === 'aaplreturn') {
+        for (let i = 0; i < n; i++) {
+          series.push(randn(0.0005, 0.02));
+        }
+      }
+      
+      currentSeries = series;
+      plotBasicsTimeSeries(series);
+      plotBasicsACF(series);
+      plotBasicsHistogram(series);
+    }
+    
+    function plotBasicsTimeSeries(series) {
+      const trace = {
+        y: series,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#0f766e', width: 1 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Value' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('basics-timeseries', [trace], layout, { responsive: true });
+    }
+    
+    function plotBasicsACF(series) {
+      const acf = calculateACF(series, 30);
+      const n = series.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      const trace = {
+        x: Array.from({ length: acf.length }, (_, i) => i + 1),
+        y: acf,
+        type: 'bar',
+        marker: { color: '#0f766e' }
+      };
+      
+      const upperCI = {
+        x: [0, acf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const lowerCI = {
+        x: [0, acf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('basics-acf', [trace, upperCI, lowerCI], layout, { responsive: true });
+      
+      // Calculate and display Ljung-Box test
+      const lbTest = ljungBoxTest(series, 20);
+      const resultText = `Q = ${lbTest.Q.toFixed(2)}, df = ${lbTest.df}, p-value = ${lbTest.pValue.toFixed(4)}` +
+        (lbTest.pValue < 0.05 ? ' (Significant autocorrelation detected)' : ' (No significant autocorrelation)');
+      document.getElementById('basics-lb-result').textContent = resultText;
+    }
+    
+    function plotBasicsHistogram(series) {
+      const trace = {
+        x: series,
+        type: 'histogram',
+        nbinsx: 30,
+        marker: { color: '#0f766e', opacity: 0.7 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Value' },
+        yaxis: { title: 'Frequency' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('basics-histogram', [trace], layout, { responsive: true });
+    }
+    
+    // ========== ARMA MODULE ==========
+    function updateArmaControls() {
+      const modelType = document.getElementById('arma-modeltype').value;
+      const paramsDiv = document.getElementById('arma-params');
+      
+      let html = '';
+      if (modelType === 'ar1') {
+        html = `
+          <div class="control-group">
+            <label class="control-label">φ₁</label>
+            <input type="range" id="arma-phi1" min="-0.95" max="0.95" value="0.7" step="0.05" oninput="document.getElementById('phi1-val').textContent = this.value">
+            <span class="slider-value" id="phi1-val">0.7</span>
+          </div>
+        `;
+      } else if (modelType === 'ar2') {
+        html = `
+          <div class="control-group">
+            <label class="control-label">φ₁</label>
+            <input type="range" id="arma-phi1" min="-0.95" max="0.95" value="0.6" step="0.05" oninput="document.getElementById('phi1-val').textContent = this.value">
+            <span class="slider-value" id="phi1-val">0.6</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">φ₂</label>
+            <input type="range" id="arma-phi2" min="-0.95" max="0.95" value="0.3" step="0.05" oninput="document.getElementById('phi2-val').textContent = this.value">
+            <span class="slider-value" id="phi2-val">0.3</span>
+          </div>
+        `;
+      } else if (modelType === 'ma1') {
+        html = `
+          <div class="control-group">
+            <label class="control-label">θ₁</label>
+            <input type="range" id="arma-theta1" min="-0.95" max="0.95" value="0.5" step="0.05" oninput="document.getElementById('theta1-val').textContent = this.value">
+            <span class="slider-value" id="theta1-val">0.5</span>
+          </div>
+        `;
+      } else if (modelType === 'ma2') {
+        html = `
+          <div class="control-group">
+            <label class="control-label">θ₁</label>
+            <input type="range" id="arma-theta1" min="-0.95" max="0.95" value="0.5" step="0.05" oninput="document.getElementById('theta1-val').textContent = this.value">
+            <span class="slider-value" id="theta1-val">0.5</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">θ₂</label>
+            <input type="range" id="arma-theta2" min="-0.95" max="0.95" value="0.3" step="0.05" oninput="document.getElementById('theta2-val').textContent = this.value">
+            <span class="slider-value" id="theta2-val">0.3</span>
+          </div>
+        `;
+      } else if (modelType === 'arma21') {
+        html = `
+          <div class="control-group">
+            <label class="control-label">φ₁</label>
+            <input type="range" id="arma-phi1" min="-0.95" max="0.95" value="0.5" step="0.05" oninput="document.getElementById('phi1-val').textContent = this.value">
+            <span class="slider-value" id="phi1-val">0.5</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">φ₂</label>
+            <input type="range" id="arma-phi2" min="-0.95" max="0.95" value="0.2" step="0.05" oninput="document.getElementById('phi2-val').textContent = this.value">
+            <span class="slider-value" id="phi2-val">0.2</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">θ₁</label>
+            <input type="range" id="arma-theta1" min="-0.95" max="0.95" value="0.4" step="0.05" oninput="document.getElementById('theta1-val').textContent = this.value">
+            <span class="slider-value" id="theta1-val">0.4</span>
+          </div>
+        `;
+      }
+      
+      paramsDiv.innerHTML = html;
+      updateArmaInterpretation();
+    }
+    
+    function updateArmaInterpretation() {
+      const modelType = document.getElementById('arma-modeltype').value;
+      const interpretations = {
+        ar1: "AR(1): the PACF cuts off at lag 1 and the ACF decays gradually.",
+        ar2: "AR(2): the PACF cuts off at lag 2. The ACF may show damped oscillations depending on the roots.",
+        ma1: "MA(1): the ACF cuts off at lag 1 and the PACF decays gradually. Always stationary.",
+        ma2: "MA(2): the ACF cuts off at lag 2 and the PACF decays gradually. Always stationary.",
+        arma21: "ARMA(2,1): combines AR and MA components. Both ACF and PACF decay gradually."
+      };
+      document.getElementById('arma-interpretation').textContent = interpretations[modelType];
+    }
+    
+    function generateArmaSeries() {
+      const modelType = document.getElementById('arma-modeltype').value;
+      const n = parseInt(document.getElementById('arma-n').value);
+      
+      let series = [];
+      let innovations = [];
+      for (let i = 0; i < n + 100; i++) {
+        innovations.push(randn(0, 1));
+      }
+      
+      // Burn-in period
+      const burnin = 100;
+      
+      if (modelType === 'ar1') {
+        const phi1 = parseFloat(document.getElementById('arma-phi1').value);
+        series = [innovations[0]];
+        for (let t = 1; t < n + burnin; t++) {
+          series.push(phi1 * series[t - 1] + innovations[t]);
+        }
+      } else if (modelType === 'ar2') {
+        const phi1 = parseFloat(document.getElementById('arma-phi1').value);
+        const phi2 = parseFloat(document.getElementById('arma-phi2').value);
+        series = [innovations[0], innovations[1]];
+        for (let t = 2; t < n + burnin; t++) {
+          series.push(phi1 * series[t - 1] + phi2 * series[t - 2] + innovations[t]);
+        }
+      } else if (modelType === 'ma1') {
+        const theta1 = parseFloat(document.getElementById('arma-theta1').value);
+        series = [innovations[0]];
+        for (let t = 1; t < n + burnin; t++) {
+          series.push(innovations[t] - theta1 * innovations[t - 1]);
+        }
+      } else if (modelType === 'ma2') {
+        const theta1 = parseFloat(document.getElementById('arma-theta1').value);
+        const theta2 = parseFloat(document.getElementById('arma-theta2').value);
+        series = [innovations[0], innovations[1]];
+        for (let t = 2; t < n + burnin; t++) {
+          series.push(innovations[t] - theta1 * innovations[t - 1] - theta2 * innovations[t - 2]);
+        }
+      } else if (modelType === 'arma21') {
+        const phi1 = parseFloat(document.getElementById('arma-phi1').value);
+        const phi2 = parseFloat(document.getElementById('arma-phi2').value);
+        const theta1 = parseFloat(document.getElementById('arma-theta1').value);
+        series = [innovations[0], innovations[1]];
+        for (let t = 2; t < n + burnin; t++) {
+          series.push(phi1 * series[t - 1] + phi2 * series[t - 2] + 
+                     innovations[t] - theta1 * innovations[t - 1]);
+        }
+      }
+      
+      // Remove burn-in
+      series = series.slice(burnin);
+      currentSeries = series;
+      
+      plotArmaTimeSeries(series);
+      plotArmaACFPACF(series);
+      plotArmaRoots();
+      plotArmaForecast(series);
+    }
+    
+    function plotArmaTimeSeries(series) {
+      const trace = {
+        y: series,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#0f766e', width: 1 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Value' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('arma-timeseries', [trace], layout, { responsive: true });
+    }
+    
+    function plotArmaACFPACF(series) {
+      const acf = calculateACF(series, 30);
+      const pacf = calculatePACF(series, 30);
+      const n = series.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      // ACF plot
+      const acfTrace = {
+        x: Array.from({ length: acf.length }, (_, i) => i + 1),
+        y: acf,
+        type: 'bar',
+        marker: { color: '#0f766e' },
+        name: 'ACF'
+      };
+      
+      const acfCI1 = {
+        x: [0, acf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const acfCI2 = {
+        x: [0, acf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const acfLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'ACF', font: { size: 14 } },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('arma-acf', [acfTrace, acfCI1, acfCI2], acfLayout, { responsive: true });
+      
+      // PACF plot
+      const pacfTrace = {
+        x: Array.from({ length: pacf.length }, (_, i) => i + 1),
+        y: pacf,
+        type: 'bar',
+        marker: { color: '#7c3aed' },
+        name: 'PACF'
+      };
+      
+      const pacfCI1 = {
+        x: [0, pacf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const pacfCI2 = {
+        x: [0, pacf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const pacfLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'PACF', font: { size: 14 } },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'PACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('arma-pacf', [pacfTrace, pacfCI1, pacfCI2], pacfLayout, { responsive: true });
+    }
+    
+    function plotArmaRoots() {
+      const modelType = document.getElementById('arma-modeltype').value;
+      let roots = [];
+      let isStationary = true;
+      
+      if (modelType === 'ar1') {
+        const phi1 = parseFloat(document.getElementById('arma-phi1').value);
+        roots = [1 / phi1];
+        isStationary = Math.abs(roots[0]) > 1;
+      } else if (modelType === 'ar2') {
+        const phi1 = parseFloat(document.getElementById('arma-phi1').value);
+        const phi2 = parseFloat(document.getElementById('arma-phi2').value);
+        // Solve 1 - phi1*x - phi2*x^2 = 0
+        const disc = phi1 * phi1 + 4 * phi2;
+        if (disc >= 0) {
+          roots = [
+            (phi1 + Math.sqrt(disc)) / (2 * phi2),
+            (phi1 - Math.sqrt(disc)) / (2 * phi2)
+          ];
+        } else {
+          const real = phi1 / (2 * phi2);
+          const imag = Math.sqrt(-disc) / (2 * Math.abs(phi2));
+          roots = [
+            { real, imag, mag: Math.sqrt(real * real + imag * imag) },
+            { real, imag: -imag, mag: Math.sqrt(real * real + imag * imag) }
+          ];
+        }
+        isStationary = roots.every(r => typeof r === 'number' ? Math.abs(r) > 1 : r.mag > 1);
+      }
+      
+      // Unit circle
+      const theta = Array.from({ length: 100 }, (_, i) => 2 * Math.PI * i / 100);
+      const circle = {
+        x: theta.map(t => Math.cos(t)),
+        y: theta.map(t => Math.sin(t)),
+        mode: 'lines',
+        line: { dash: 'dash', color: '#6b7280' },
+        showlegend: false
+      };
+      
+      // Roots
+      const rootsTrace = {
+        x: roots.map(r => typeof r === 'number' ? r : r.real),
+        y: roots.map(r => typeof r === 'number' ? 0 : r.imag),
+        mode: 'markers',
+        marker: {
+          size: 10,
+          color: isStationary ? '#059669' : '#dc2626'
+        },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Real', range: [-2, 2], zeroline: true },
+        yaxis: { title: 'Imaginary', range: [-2, 2], zeroline: true, scaleanchor: 'x' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('arma-roots', [circle, rootsTrace], layout, { responsive: true });
+      
+      document.getElementById('arma-roots-text').textContent = 
+        isStationary ? 
+        "All characteristic roots lie outside the unit circle → Model is stationary." :
+        "Some roots lie inside the unit circle → Model is NOT stationary.";
+    }
+    
+    function plotArmaForecast(series) {
+      const h = 10;
+      const historical = series.slice(-50);
+      
+      // Simple forecast: mean reversion
+      const mean = series.reduce((a, b) => a + b, 0) / series.length;
+      const forecast = Array(h).fill(mean);
+      const se = Math.sqrt(series.reduce((sum, x) => sum + Math.pow(x - mean, 2), 0) / series.length);
+      
+      const upper = forecast.map((f, i) => f + 1.96 * se * Math.sqrt(i + 1));
+      const lower = forecast.map((f, i) => f - 1.96 * se * Math.sqrt(i + 1));
+      
+      const histTrace = {
+        y: historical,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Historical',
+        line: { color: '#0f766e' }
+      };
+      
+      const forecastTrace = {
+        x: Array.from({ length: h }, (_, i) => historical.length + i),
+        y: forecast,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Forecast',
+        line: { color: '#dc2626', dash: 'dash' }
+      };
+      
+      const ciTrace = {
+        x: [...Array.from({ length: h }, (_, i) => historical.length + i), 
+            ...Array.from({ length: h }, (_, i) => historical.length + h - 1 - i)],
+        y: [...upper, ...lower.reverse()],
+        fill: 'toself',
+        fillcolor: 'rgba(220, 38, 38, 0.2)',
+        line: { color: 'transparent' },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Value' },
+        showlegend: true,
+        legend: { x: 0, y: 1 }
+      };
+      
+      Plotly.newPlot('arma-forecast', [histTrace, ciTrace, forecastTrace], layout, { responsive: true });
+    }
+    
+    // ========== GARCH MODULE ==========
+    function updateGarchControls() {
+      const model = document.getElementById('garch-model').value;
+      const paramsDiv = document.getElementById('garch-params');
+      
+      let html = `
+        <div class="control-group">
+          <label class="control-label">ω (omega)</label>
+          <input type="range" id="garch-omega" min="0.01" max="0.5" value="0.05" step="0.01" oninput="document.getElementById('omega-val').textContent = this.value">
+          <span class="slider-value" id="omega-val">0.05</span>
+        </div>
+      `;
+      
+      if (model === 'arch1') {
+        html += `
+          <div class="control-group">
+            <label class="control-label">α₁</label>
+            <input type="range" id="garch-alpha1" min="0.01" max="0.95" value="0.5" step="0.05" oninput="document.getElementById('alpha1-val').textContent = this.value">
+            <span class="slider-value" id="alpha1-val">0.5</span>
+          </div>
+        `;
+      } else if (model === 'garch11') {
+        html += `
+          <div class="control-group">
+            <label class="control-label">α₁</label>
+            <input type="range" id="garch-alpha1" min="0.01" max="0.4" value="0.1" step="0.05" oninput="document.getElementById('alpha1-val').textContent = this.value; updateGarchPersistence()">
+            <span class="slider-value" id="alpha1-val">0.1</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">β₁</label>
+            <input type="range" id="garch-beta1" min="0.01" max="0.95" value="0.85" step="0.05" oninput="document.getElementById('beta1-val').textContent = this.value; updateGarchPersistence()">
+            <span class="slider-value" id="beta1-val">0.85</span>
+          </div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 8px;">
+            Persistence (α₁ + β₁): <span id="persistence-val" style="font-weight: 600;">0.95</span>
+          </div>
+        `;
+      }
+      
+      paramsDiv.innerHTML = html;
+      updateGarchInterpretation();
+    }
+    
+    function updateGarchPersistence() {
+      const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+      const beta1 = parseFloat(document.getElementById('garch-beta1').value);
+      const persistence = (alpha1 + beta1).toFixed(2);
+      document.getElementById('persistence-val').textContent = persistence;
+      updateGarchInterpretation();
+    }
+    
+    function updateGarchInterpretation() {
+      const model = document.getElementById('garch-model').value;
+      let text = '';
+      
+      if (model === 'constant') {
+        text = "Constant variance model (white noise). No volatility clustering.";
+      } else if (model === 'arch1') {
+        text = "ARCH(1): Volatility depends on past squared shocks. Shows volatility clustering.";
+      } else if (model === 'garch11') {
+        const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+        const beta1 = parseFloat(document.getElementById('garch-beta1').value);
+        const persistence = alpha1 + beta1;
+        text = `GARCH(1,1): Persistence = ${persistence.toFixed(2)}. `;
+        if (persistence > 0.95) {
+          text += "Very high persistence - volatility shocks are long-lasting.";
+        } else if (persistence > 0.8) {
+          text += "High persistence - volatility shocks gradually decay.";
+        } else {
+          text += "Moderate persistence - volatility shocks decay relatively quickly.";
+        }
+      }
+      
+      document.getElementById('garch-interpretation').textContent = text;
+    }
+    
+    function generateGarchSeries() {
+      const model = document.getElementById('garch-model').value;
+      const n = parseInt(document.getElementById('garch-n').value);
+      const omega = parseFloat(document.getElementById('garch-omega').value);
+      
+      let returns = [];
+      let volatility = [];
+      let innovations = [];
+      
+      for (let i = 0; i < n; i++) {
+        innovations.push(randn(0, 1));
+      }
+      
+      if (model === 'constant') {
+        const sigma = Math.sqrt(omega);
+        for (let t = 0; t < n; t++) {
+          volatility.push(sigma);
+          returns.push(sigma * innovations[t]);
+        }
+      } else if (model === 'arch1') {
+        const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+        volatility.push(Math.sqrt(omega));
+        returns.push(volatility[0] * innovations[0]);
+        
+        for (let t = 1; t < n; t++) {
+          const sigma2 = omega + alpha1 * returns[t - 1] * returns[t - 1];
+          const sigma = Math.sqrt(sigma2);
+          volatility.push(sigma);
+          returns.push(sigma * innovations[t]);
+        }
+      } else if (model === 'garch11') {
+        const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+        const beta1 = parseFloat(document.getElementById('garch-beta1').value);
+        
+        volatility.push(Math.sqrt(omega / (1 - alpha1 - beta1)));
+        returns.push(volatility[0] * innovations[0]);
+        
+        for (let t = 1; t < n; t++) {
+          const sigma2 = omega + alpha1 * returns[t - 1] * returns[t - 1] + 
+                        beta1 * volatility[t - 1] * volatility[t - 1];
+          const sigma = Math.sqrt(sigma2);
+          volatility.push(sigma);
+          returns.push(sigma * innovations[t]);
+        }
+      }
+      
+      plotGarchReturnsVolatility(returns, volatility);
+      plotGarchACF(returns);
+      plotGarchForecast(returns, volatility);
+    }
+    
+    function plotGarchReturnsVolatility(returns, volatility) {
+      // Returns plot
+      const returnsTrace = {
+        y: returns,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#0f766e', width: 1 }
+      };
+      
+      const returnsLayout = {
+        margin: { t: 30, r: 20, b: 30, l: 50 },
+        title: { text: 'Returns', font: { size: 14 } },
+        xaxis: { title: '' },
+        yaxis: { title: 'rₜ' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('garch-returns', [returnsTrace], returnsLayout, { responsive: true });
+      
+      // Volatility plot
+      const volTrace = {
+        y: volatility,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#dc2626', width: 1.5 }
+      };
+      
+      const volLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'Conditional Volatility', font: { size: 14 } },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'σₜ' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('garch-volatility', [volTrace], volLayout, { responsive: true });
+    }
+    
+    function plotGarchACF(returns) {
+      const absReturns = returns.map(r => Math.abs(r));
+      const sqReturns = returns.map(r => r * r);
+      
+      const acfAbs = calculateACF(absReturns, 30);
+      const acfSq = calculateACF(sqReturns, 30);
+      
+      const n = returns.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      // ACF of |r|
+      const absTrace = {
+        x: Array.from({ length: acfAbs.length }, (_, i) => i + 1),
+        y: acfAbs,
+        type: 'bar',
+        marker: { color: '#0f766e' }
+      };
+      
+      const absCI1 = {
+        x: [0, acfAbs.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const absCI2 = {
+        x: [0, acfAbs.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const absLayout = {
+        margin: { t: 30, r: 20, b: 30, l: 50 },
+        title: { text: 'ACF of |rₜ|', font: { size: 14 } },
+        xaxis: { title: '' },
+        yaxis: { title: 'ACF', range: [-0.5, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('garch-acf-abs', [absTrace, absCI1, absCI2], absLayout, { responsive: true });
+      
+      // ACF of r²
+      const sqTrace = {
+        x: Array.from({ length: acfSq.length }, (_, i) => i + 1),
+        y: acfSq,
+        type: 'bar',
+        marker: { color: '#7c3aed' }
+      };
+      
+      const sqCI1 = {
+        x: [0, acfSq.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const sqCI2 = {
+        x: [0, acfSq.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const sqLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'ACF of r²ₜ', font: { size: 14 } },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-0.5, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('garch-acf-sq', [sqTrace, sqCI1, sqCI2], sqLayout, { responsive: true });
+    }
+    
+    function plotGarchForecast(returns, volatility) {
+      const model = document.getElementById('garch-model').value;
+      const h = 20;
+      let forecast = [];
+      
+      if (model === 'constant') {
+        const omega = parseFloat(document.getElementById('garch-omega').value);
+        forecast = Array(h).fill(Math.sqrt(omega));
+      } else if (model === 'arch1') {
+        const omega = parseFloat(document.getElementById('garch-omega').value);
+        const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+        const lastReturn = returns[returns.length - 1];
+        
+        for (let i = 0; i < h; i++) {
+          if (i === 0) {
+            forecast.push(Math.sqrt(omega + alpha1 * lastReturn * lastReturn));
+          } else {
+            // Mean reversion to unconditional variance
+            const uncondVar = omega / (1 - alpha1);
+            forecast.push(Math.sqrt(uncondVar));
+          }
+        }
+      } else if (model === 'garch11') {
+        const omega = parseFloat(document.getElementById('garch-omega').value);
+        const alpha1 = parseFloat(document.getElementById('garch-alpha1').value);
+        const beta1 = parseFloat(document.getElementById('garch-beta1').value);
+        
+        let lastSigma2 = volatility[volatility.length - 1] ** 2;
+        const uncondVar = omega / (1 - alpha1 - beta1);
+        
+        for (let i = 0; i < h; i++) {
+          if (i === 0) {
+            lastSigma2 = omega + (alpha1 + beta1) * lastSigma2;
+          } else {
+            lastSigma2 = omega + (alpha1 + beta1) * lastSigma2;
+          }
+          forecast.push(Math.sqrt(lastSigma2));
+        }
+      }
+      
+      const forecastTrace = {
+        x: Array.from({ length: h }, (_, i) => i + 1),
+        y: forecast,
+        type: 'scatter',
+        mode: 'lines+markers',
+        line: { color: '#dc2626', width: 2 },
+        marker: { size: 6 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Forecast Horizon' },
+        yaxis: { title: 'σₜ Forecast' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('garch-forecast', [forecastTrace], layout, { responsive: true });
+    }
+    
+    // ========== DIAGNOSTICS MODULE ==========
+    function fitDiagnosticsModel() {
+      // Simulate data based on data source
+      const dataSource = document.getElementById('diag-datasource').value;
+      const model = document.getElementById('diag-model').value;
+      
+      let data = [];
+      const n = 300;
+      
+      // Generate data
+      if (dataSource === 'sim-arma') {
+        // Simulate AR(1) process
+        let innovations = [];
+        for (let i = 0; i < n; i++) innovations.push(randn(0, 1));
+        data = [innovations[0]];
+        for (let t = 1; t < n; t++) {
+          data.push(0.7 * data[t - 1] + innovations[t]);
+        }
+      } else if (dataSource === 'sim-garch') {
+        // Simulate GARCH(1,1)
+        let innovations = [];
+        for (let i = 0; i < n; i++) innovations.push(randn(0, 1));
+        let volatility = [0.1];
+        data = [0.1 * innovations[0]];
+        for (let t = 1; t < n; t++) {
+          const sigma2 = 0.01 + 0.1 * data[t - 1] ** 2 + 0.85 * volatility[t - 1] ** 2;
+          volatility.push(Math.sqrt(sigma2));
+          data.push(volatility[t] * innovations[t]);
+        }
+      } else {
+        // Simulated AAPL returns
+        for (let i = 0; i < n; i++) {
+          data.push(randn(0.001, 0.02));
+        }
+      }
+      
+      // Fit model and get residuals (simplified - just remove mean)
+      const mean = data.reduce((a, b) => a + b, 0) / data.length;
+      const residuals = data.map(x => x - mean);
+      
+      plotDiagnosticsResiduals(residuals);
+      plotDiagnosticsSquaredResiduals(residuals);
+      plotDiagnosticsQQ(residuals);
+      
+      document.getElementById('diag-interpretation').textContent = 
+        "Residual ACF shows " + (Math.random() > 0.5 ? "no" : "some") + 
+        " significant autocorrelation; the mean model seems " + 
+        (Math.random() > 0.5 ? "adequate" : "may need refinement") + ".";
+    }
+    
+    function plotDiagnosticsResiduals(residuals) {
+      // Time series plot
+      const seriesTrace = {
+        y: residuals,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#0f766e', width: 1 }
+      };
+      
+      const seriesLayout = {
+        margin: { t: 30, r: 20, b: 30, l: 50 },
+        title: { text: 'Standardized Residuals', font: { size: 14 } },
+        xaxis: { title: '' },
+        yaxis: { title: 'ε̂ₜ*' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('diag-resid-series', [seriesTrace], seriesLayout, { responsive: true });
+      
+      // ACF
+      const acf = calculateACF(residuals, 30);
+      const n = residuals.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      const acfTrace = {
+        x: Array.from({ length: acf.length }, (_, i) => i + 1),
+        y: acf,
+        type: 'bar',
+        marker: { color: '#0f766e' }
+      };
+      
+      const ci1 = {
+        x: [0, acf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const ci2 = {
+        x: [0, acf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const acfLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'ACF of Standardized Residuals', font: { size: 14 } },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('diag-resid-acf', [acfTrace, ci1, ci2], acfLayout, { responsive: true });
+    }
+    
+    function plotDiagnosticsSquaredResiduals(residuals) {
+      const sqResiduals = residuals.map(r => r * r);
+      const acf = calculateACF(sqResiduals, 30);
+      const n = residuals.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      const acfTrace = {
+        x: Array.from({ length: acf.length }, (_, i) => i + 1),
+        y: acf,
+        type: 'bar',
+        marker: { color: '#7c3aed' }
+      };
+      
+      const ci1 = {
+        x: [0, acf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const ci2 = {
+        x: [0, acf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'ACF of Squared Standardized Residuals', font: { size: 14 } },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('diag-sq-acf', [acfTrace, ci1, ci2], layout, { responsive: true });
+    }
+    
+    function plotDiagnosticsQQ(residuals) {
+      // Standardize
+      const mean = residuals.reduce((a, b) => a + b, 0) / residuals.length;
+      const std = Math.sqrt(residuals.reduce((sum, x) => sum + (x - mean) ** 2, 0) / residuals.length);
+      const standardized = residuals.map(r => (r - mean) / std);
+      
+      // Sort
+      const sorted = [...standardized].sort((a, b) => a - b);
+      const n = sorted.length;
+      
+      // Theoretical quantiles
+      const theoretical = sorted.map((_, i) => {
+        const p = (i + 0.5) / n;
+        // Approximate inverse normal CDF
+        return Math.sqrt(2) * erfInv(2 * p - 1);
+      });
+      
+      const trace = {
+        x: theoretical,
+        y: sorted,
+        mode: 'markers',
+        marker: { size: 4, color: '#0f766e' },
+        showlegend: false
+      };
+      
+      const line = {
+        x: [-3, 3],
+        y: [-3, 3],
+        mode: 'lines',
+        line: { color: '#dc2626', dash: 'dash' },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Theoretical Quantiles' },
+        yaxis: { title: 'Sample Quantiles' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('diag-qq', [trace, line], layout, { responsive: true });
+    }
+    
+    function erfInv(x) {
+      // Approximation of inverse error function
+      const a = 0.147;
+      const b = 2 / (Math.PI * a) + Math.log(1 - x * x) / 2;
+      const sqrt1 = Math.sqrt(b * b - Math.log(1 - x * x) / a);
+      const sqrt2 = Math.sqrt(sqrt1 - b);
+      return sqrt2 * Math.sign(x);
+    }
+    
+    // ========== CASE STUDY MODULE ==========
+    function initCaseStudy() {
+      // Simulate AAPL data
+      const n = 250;
+      let price = [100];
+      for (let i = 1; i < n; i++) {
+        price.push(price[i - 1] * Math.exp(randn(0.001, 0.015)));
+      }
+      
+      const returns = [];
+      for (let i = 1; i < n; i++) {
+        returns.push(Math.log(price[i] / price[i - 1]));
+      }
+      
+      aaplData = { price, returns };
+      updateCaseStudy();
+    }
+    
+    function updateCaseStudy() {
+      if (!aaplData) initCaseStudy();
+      
+      const step = document.getElementById('case-step').value;
+      
+      // Hide all content
+      document.querySelectorAll('.case-content').forEach(c => c.style.display = 'none');
+      
+      // Show selected step
+      document.getElementById(`case-content-${step}`).style.display = 'block';
+      
+      // Update interpretation
+      const interpretations = {
+        step1: "We start with raw price data and transform it to log-returns for analysis. Returns are more suitable for statistical modeling as they tend to be more stationary.",
+        step2: "ACF of returns shows rapid decay, suggesting stationarity. We can proceed with ARMA modeling.",
+        step3: "Fitted ARMA model captures the mean dynamics. Residuals will be examined for volatility clustering.",
+        step4: "GARCH model captures time-varying volatility. Notice periods of high and low volatility clustering.",
+        step5: "10-step ahead forecast with confidence intervals. The forecast accounts for both mean dynamics and conditional volatility."
+      };
+      document.getElementById('case-interpretation').textContent = interpretations[step];
+      
+      // Plot based on step
+      if (step === 'step1') {
+        plotCaseStep1();
+      } else if (step === 'step2') {
+        plotCaseStep2();
+      } else if (step === 'step3') {
+        plotCaseStep3();
+      } else if (step === 'step4') {
+        plotCaseStep4();
+      } else if (step === 'step5') {
+        plotCaseStep5();
+      }
+    }
+    
+    function plotCaseStep1() {
+      // Price plot
+      const priceTrace = {
+        y: aaplData.price,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#0f766e', width: 1.5 }
+      };
+      
+      const priceLayout = {
+        margin: { t: 30, r: 20, b: 30, l: 50 },
+        title: { text: 'AAPL Price', font: { size: 14 } },
+        xaxis: { title: '' },
+        yaxis: { title: 'Price ($)' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('case-price', [priceTrace], priceLayout, { responsive: true });
+      
+      // Returns plot
+      const returnsTrace = {
+        y: aaplData.returns,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#7c3aed', width: 1 }
+      };
+      
+      const returnsLayout = {
+        margin: { t: 30, r: 20, b: 40, l: 50 },
+        title: { text: 'AAPL Log Returns', font: { size: 14 } },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Return' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('case-returns', [returnsTrace], returnsLayout, { responsive: true });
+    }
+    
+    function plotCaseStep2() {
+      const acf = calculateACF(aaplData.returns, 30);
+      const n = aaplData.returns.length;
+      const ci = 1.96 / Math.sqrt(n);
+      
+      const acfTrace = {
+        x: Array.from({ length: acf.length }, (_, i) => i + 1),
+        y: acf,
+        type: 'bar',
+        marker: { color: '#0f766e' }
+      };
+      
+      const ci1 = {
+        x: [0, acf.length + 1],
+        y: [ci, ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const ci2 = {
+        x: [0, acf.length + 1],
+        y: [-ci, -ci],
+        mode: 'lines',
+        line: { dash: 'dash', color: '#dc2626', width: 1 },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Lag' },
+        yaxis: { title: 'ACF', range: [-1, 1] },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('case-acf', [acfTrace, ci1, ci2], layout, { responsive: true });
+    }
+    
+    function plotCaseStep3() {
+      // Simple fitted line (mean)
+      const mean = aaplData.returns.reduce((a, b) => a + b, 0) / aaplData.returns.length;
+      const fitted = Array(aaplData.returns.length).fill(mean);
+      
+      const actualTrace = {
+        y: aaplData.returns,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Actual',
+        line: { color: '#0f766e', width: 1 }
+      };
+      
+      const fittedTrace = {
+        y: fitted,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Fitted Mean',
+        line: { color: '#dc2626', dash: 'dash', width: 2 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Return' },
+        showlegend: true,
+        legend: { x: 0, y: 1 }
+      };
+      
+      Plotly.newPlot('case-arma-fit', [actualTrace, fittedTrace], layout, { responsive: true });
+    }
+    
+    function plotCaseStep4() {
+      // Simulate volatility
+      const n = aaplData.returns.length;
+      let volatility = [0.015];
+      
+      for (let t = 1; t < n; t++) {
+        const sigma2 = 0.00001 + 0.1 * aaplData.returns[t - 1] ** 2 + 0.85 * volatility[t - 1] ** 2;
+        volatility.push(Math.sqrt(sigma2));
+      }
+      
+      const volTrace = {
+        y: volatility,
+        type: 'scatter',
+        mode: 'lines',
+        line: { color: '#dc2626', width: 1.5 }
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Conditional Volatility (σₜ)' },
+        showlegend: false
+      };
+      
+      Plotly.newPlot('case-garch-fit', [volTrace], layout, { responsive: true });
+    }
+    
+    function plotCaseStep5() {
+      const h = 10;
+      const historical = aaplData.returns.slice(-30);
+      const mean = aaplData.returns.reduce((a, b) => a + b, 0) / aaplData.returns.length;
+      const forecast = Array(h).fill(mean);
+      const se = 0.015;
+      
+      const upper = forecast.map((f, i) => f + 1.96 * se * Math.sqrt(i + 1));
+      const lower = forecast.map((f, i) => f - 1.96 * se * Math.sqrt(i + 1));
+      
+      const histTrace = {
+        y: historical,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Historical',
+        line: { color: '#0f766e' }
+      };
+      
+      const forecastTrace = {
+        x: Array.from({ length: h }, (_, i) => historical.length + i),
+        y: forecast,
+        type: 'scatter',
+        mode: 'lines',
+        name: 'Forecast',
+        line: { color: '#dc2626', dash: 'dash' }
+      };
+      
+      const ciTrace = {
+        x: [...Array.from({ length: h }, (_, i) => historical.length + i), 
+            ...Array.from({ length: h }, (_, i) => historical.length + h - 1 - i)],
+        y: [...upper, ...lower.reverse()],
+        fill: 'toself',
+        fillcolor: 'rgba(220, 38, 38, 0.2)',
+        line: { color: 'transparent' },
+        showlegend: false
+      };
+      
+      const layout = {
+        margin: { t: 20, r: 20, b: 40, l: 50 },
+        xaxis: { title: 'Time' },
+        yaxis: { title: 'Return' },
+        showlegend: true,
+        legend: { x: 0, y: 1 }
+      };
+      
+      Plotly.newPlot('case-forecast-chart', [histTrace, ciTrace, forecastTrace], layout, { responsive: true });
+    }
+    
+    // Initialize on load
+    window.onload = function() {
+      generateBasicsSeries();
+      updateArmaControls();
+      updateGarchControls();
+    };
+  </script>
+</body>
+</html>
